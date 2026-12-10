@@ -2,5 +2,5 @@ FROM bh.cr/balenalabs/bluetooth-%%BALENA_ARCH%%
 
 WORKDIR /usr/src
 
-COPY start.sh /usr/src/
+COPY start.sh bluetooth-agent /usr/src/
 CMD [ "/bin/bash", "/usr/src/start.sh" ]

@@ -2,6 +2,7 @@ version: "2"
 
 volumes:
   spotifycache:
+  bluetoothagent:
 
 services:
   # Core services
@@ -47,6 +48,8 @@ services:
       - NET_ADMIN
     labels:
       io.balena.features.dbus: 1
+    volumes:
+      - bluetoothagent:/var/lib/bluetooth-agent
 
   airplay:
     build: ./plugins/airplay
