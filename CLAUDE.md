@@ -1,7 +1,7 @@
 # IoTSound (fork of iotsound/iotsound)
 
 Multi-room audio streamer for Raspberry Pi (Bluetooth, AirPlay, Spotify Connect), formerly balenaSound.
-This fork (`paulijosey/iotsound`) carries two fixes on top of upstream `master` (`6766a50`) and is deployed
+This fork (`paulijosey/iotsound`) carries three changes on top of upstream `master` (`6766a50`) and is deployed
 to the balenaCloud fleet `paul_joseph241/home-sound` (two Raspberry Pi 4: `living-stream`, `kitchen-stream`).
 
 ## Layout
@@ -25,7 +25,8 @@ that are no longer maintained. To change what is inside one, override the file i
 
 ## Changes in this fork
 
-Both are on the branch `fix/bluetooth-reconnect-last-device`; the first alone is on `fix/snapserver-latency-creep`.
+All are on the branch `feat/configurable-multiroom-buffer`, stacked in the order below
+(`fix/snapserver-latency-creep`, then `fix/bluetooth-reconnect-last-device`).
 
 ### Multi-room latency creeping up to tens of seconds (upstream issue #477)
 
@@ -45,6 +46,14 @@ Both are on the branch `fix/bluetooth-reconnect-last-device`; the first alone is
   device in the `bluetoothagent` volume, reconnects only its A2DP profile, and cancels the attempt after 20 s.
 - Status: deployed 2026-12-10. That this was what broke the Pixel's pairing is not yet confirmed; the reconnect
   of a present phone is untested.
+
+### Tunable multi-room lag
+
+- The ~2 s between source and speakers is: source (~0.2 s for Bluetooth), PulseAudio loopback into snapcast
+  (~0.24 s), snapcast sync buffer (1.0 s), PulseAudio loopback to the sound card (~0.23 s).
+- `core/multiroom/server/start.sh` passes `SOUND_MULTIROOM_BUFFER_MS` to snapserver as `--stream.buffer`.
+- The fleet sets `SOUND_MULTIROOM_BUFFER_MS=400`, `SOUND_INPUT_LATENCY=60`, `SOUND_OUTPUT_LATENCY=60`
+  (set 2026-12-10, not yet checked by ear). Raise them if playback drops out; `living-stream` has a weak Wi-Fi link.
 
 ## Easy to break
 

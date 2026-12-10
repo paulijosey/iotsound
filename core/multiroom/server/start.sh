@@ -26,10 +26,13 @@ if [[ -n "${blacklisted[$BALENA_DEVICE_TYPE]}" ]]; then
   exit 0
 fi
 
+# SOUND_MULTIROOM_BUFFER_MS: end-to-end latency in milliseconds that snapcast uses to keep devices in sync
+BUFFER=${SOUND_MULTIROOM_BUFFER_MS:+"--stream.buffer $SOUND_MULTIROOM_BUFFER_MS"}
+
 # Start snapserver
 if [[ "$MODE" == "MULTI_ROOM" ]]; then
   echo "Starting multi-room server..."
-  /usr/bin/snapserver
+  /usr/bin/snapserver $BUFFER
 else
   echo "Multi-room server disabled. Exiting..."
   exit 0
