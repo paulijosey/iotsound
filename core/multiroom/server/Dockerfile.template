@@ -1,10 +1,30 @@
-# hadolint ignore=DL3006
+# Snapserver 0.26.0 from the multiroom block never drains a capture backlog, so latency
+# creeps up over days (issue #477). Fixed upstream in 0.27.0 ("Fix delay in alsa input stream").
+FROM balenalib/%%BALENA_ARCH%%-alpine:3.14 AS snapserver-builder
+ENV SNAPCAST_VERSION=0.27.0
+RUN install_packages \
+      alsa-lib-dev \
+      avahi-dev \
+      boost-dev \
+      build-base \
+      cmake \
+      expat-dev \
+      flac-dev \
+      git \
+      libvorbis-dev \
+      opus-dev \
+      soxr-dev
+RUN git clone --depth 1 --branch v$SNAPCAST_VERSION https://github.com/badaix/snapcast.git /usr/src/snapcast
+WORKDIR /usr/src/snapcast
+RUN cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_CLIENT=OFF && cmake --build build
+
 FROM bh.cr/g_tomas_migone1/multiroom-%%BALENA_ARCH%%
 WORKDIR /usr/src
 
 ENV PULSE_SERVER=tcp:audio:4317
 ENV PULSE_SOURCE=snapcast.monitor
 
+COPY --from=snapserver-builder /usr/src/snapcast/bin/snapserver /usr/bin/snapserver
 COPY snapserver.conf /etc/snapserver.conf
 COPY start.sh .
 
